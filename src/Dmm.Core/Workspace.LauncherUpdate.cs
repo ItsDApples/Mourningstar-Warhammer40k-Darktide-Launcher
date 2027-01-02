@@ -134,12 +134,59 @@ public sealed partial class Workspace
 
     private static int CompareLauncherVersions(string? candidate, string? installed)
     {
-        var numeric = CompareVersions(candidate, installed);
+        var numeric = CompareLauncherCoreVersions(candidate, installed);
         if (numeric != 0) return numeric;
-        var candidateQualified = (candidate ?? "").Contains('-');
-        var installedQualified = (installed ?? "").Contains('-');
-        if (candidateQualified != installedQualified) return candidateQualified ? 1 : -1;
-        return string.Compare(candidate, installed, StringComparison.OrdinalIgnoreCase);
+        static string Prerelease(string? value)
+        {
+            var v = (value ?? "").Trim();
+            if (v.StartsWith("v", StringComparison.OrdinalIgnoreCase)) v = v[1..];
+            var plus = v.IndexOf('+');
+            if (plus >= 0) v = v[..plus];
+            var dash = v.IndexOf('-');
+            return dash >= 0 ? v[(dash + 1)..].Trim() : "";
+        }
+        var ca = Prerelease(candidate);
+        var ia = Prerelease(installed);
+        if (ca.Length == 0 || ia.Length == 0)
+            return ca.Length == 0 ? (ia.Length == 0 ? 0 : 1) : -1;
+        var aParts = ca.Split('.');
+        var bParts = ia.Split('.');
+        var len = Math.Max(aParts.Length, bParts.Length);
+        for (var i = 0; i < len; i++)
+        {
+            if (i >= aParts.Length) return -1;
+            if (i >= bParts.Length) return 1;
+            var aNumeric = long.TryParse(aParts[i], out var an);
+            var bNumeric = long.TryParse(bParts[i], out var bn);
+            int cmp;
+            if (aNumeric && bNumeric) cmp = an.CompareTo(bn);
+            else if (aNumeric != bNumeric) cmp = aNumeric ? -1 : 1;
+            else cmp = string.Compare(aParts[i], bParts[i], StringComparison.OrdinalIgnoreCase);
+            if (cmp != 0) return cmp;
+        }
+        return 0;
+    }
+
+    private static int CompareLauncherCoreVersions(string? a, string? b)
+    {
+        static int[] Parts(string? value)
+        {
+            var v = (value ?? "").Trim();
+            if (v.StartsWith("v", StringComparison.OrdinalIgnoreCase)) v = v[1..];
+            var cut = v.IndexOfAny(new[] { '-', '+' });
+            if (cut >= 0) v = v[..cut];
+            return Regex.Matches(v, @"\d+").Select(m => int.TryParse(m.Value, out var n) ? n : 0).ToArray();
+        }
+        var pa = Parts(a);
+        var pb = Parts(b);
+        var len = Math.Max(pa.Length, pb.Length);
+        for (var i = 0; i < len; i++)
+        {
+            var x = i < pa.Length ? pa[i] : 0;
+            var y = i < pb.Length ? pb[i] : 0;
+            if (x != y) return x.CompareTo(y);
+        }
+        return 0;
     }
 
     /// <summary>按 Mourningstar Launcher 更新 API（schemaVersion 1）检查指定渠道最新版本；stable=正式版，beta=测试版。</summary>

@@ -920,6 +920,24 @@ public sealed class WorkspaceTests : IDisposable
         Assert.Contains("\"channel\": \"beta\"", emptyJson);
     }
 
+    [Fact]
+    public void LauncherUpdate_VersionComparisonTreatsPrereleaseAsOlderThanStable()
+    {
+        var method = typeof(Workspace).GetMethod("CompareLauncherVersions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        Assert.NotNull(method);
+        int Compare(string a, string b) => (int)method!.Invoke(null, new object?[] { a, b })!;
+
+        Assert.True(Compare("1.0.4", "1.0.4-a") > 0);
+        Assert.True(Compare("1.0.4-a", "1.0.4") < 0);
+        Assert.Equal(0, Compare("1.0.4", "1.0.4"));
+        Assert.True(Compare("1.0.4-beta.2", "1.0.4-beta.1") > 0);
+        Assert.True(Compare("1.0.4-alpha.2", "1.0.4-beta.1") < 0);
+        Assert.True(Compare("1.0.4-rc.1", "1.0.4-beta.9") > 0);
+        Assert.True(Compare("1.0.5-beta.1", "1.0.4") > 0);
+        Assert.True(Compare("1.0.4-beta.1", "1.0.4") < 0);
+        Assert.True(Compare("1.0.4-hotfix", "1.0.4-a") > 0);
+    }
+
     private sealed class FakeLauncherUpdateHandler : HttpMessageHandler
     {
         private readonly string _api;
