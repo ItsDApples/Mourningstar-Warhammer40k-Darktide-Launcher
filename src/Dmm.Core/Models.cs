@@ -138,7 +138,7 @@ public sealed class WorkspacePaths
 public static class Constants
 {
     public const string AppName = "哀星启动器";
-    public const string Version = "1.0.4";
+    public const string Version = "1.0.5";
     public const string Engine = "Tauri 2 + C#/.NET 8";
     public const string AppId = "1361210";
     public const string GameFolderName = "Warhammer 40,000 Darkside";

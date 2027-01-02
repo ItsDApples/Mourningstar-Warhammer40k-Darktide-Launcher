@@ -29,7 +29,7 @@
     M('Dark Cache Collector', '暗色缓存收集', '1.0.0', 'Local Author', false, null, {}),
   ];
   const status = {
-    app: '哀星启动器', version: '1.0.4', engine: 'Tauri 2 + C#/.NET 8', launcherUpdateChannel: 'stable',
+    app: '哀星启动器', version: '1.0.5', engine: 'Tauri 2 + C#/.NET 8', launcherUpdateChannel: 'stable',
     gameDir: 'D:\\SteamLibrary\\steamapps\\common\\Warhammer 40,000 Darkside', gameDirValid: true,
     modsDir: 'D:\\SteamLibrary\\steamapps\\common\\Warhammer 40,000 Darkside\\mods', total: 18, enabled: 8,
     gameRunning: false, simulatedGameRunning: false,
